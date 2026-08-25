@@ -1,0 +1,57 @@
+services:
+  # Base de Datos Aislada
+  colonial-zbx-mysql:
+    image: mysql:8.0-oracle
+    container_name: srv-colonial-db
+    restart: always
+    env_file:
+      - .env
+    environment:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - colonial_mysql_data:/var/lib/mysql
+
+  # Servidor Central de Monitoreo
+  colonial-zbx-server:
+    image: zabbix/zabbix-server-mysql:alpine-latest
+    container_name: srv-colonial-core
+    restart: always
+    ports:
+      - "10051:10051"
+    env_file:
+      - .env
+    environment:
+      DB_SERVER_HOST: colonial-zbx-mysql
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    depends_on:
+      - colonial-zbx-mysql
+
+  # Interfaz Gráfica Web
+  colonial-zbx-frontend:
+    image: zabbix/zabbix-web-nginx-mysql:alpine-latest
+    container_name: srv-colonial-web
+    restart: always
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      ZBX_SERVER_HOST: colonial-zbx-server
+      DB_SERVER_HOST: colonial-zbx-mysql
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    depends_on:
+      - colonial-zbx-mysql
+      - colonial-zbx-server
+
+volumes:
+  colonial_mysql_data:
+    name: vol_colonial_db_storage
