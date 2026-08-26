@@ -34,6 +34,7 @@ services:
 
   # Interfaz Gráfica Web
   colonial-zbx-frontend:
+  
     image: zabbix/zabbix-web-nginx-mysql:alpine-latest
     container_name: srv-colonial-web
     restart: always
@@ -52,6 +53,22 @@ services:
       - colonial-zbx-mysql
       - colonial-zbx-server
 
+  # Visualización Avanzada (Dashboards)
+  colonial-grafana:
+    image: grafana/grafana:latest
+    container_name: srv-colonial-grafana
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_INSTALL_PLUGINS=alexanderzobnin-zabbix-app
+    volumes:
+      - colonial_grafana_data:/var/lib/grafana
+    depends_on:
+      - colonial-zbx-server
+
 volumes:
   colonial_mysql_data:
     name: vol_colonial_db_storage
+  colonial_grafana_data:
+    name: vol_colonial_grafana_storage
